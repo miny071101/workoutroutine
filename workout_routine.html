@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="ko" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>공휴일 자동 순연 운동 루틴 캘린더</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Pretendard Variable', 'Pretendard', 'Inter', '-apple-system', 'BlinkMacSystemFont', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css" />
+  <style>
+    * {
+      transition: background-color 0.2s ease, border-color 0.2s ease, color 0.15s ease;
+    }
+    body {
+      font-family: 'Pretendard Variable', 'Pretendard', 'Inter', sans-serif;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.35);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(148, 163, 184, 0.55);
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen antialiased selection:bg-blue-500/30">
+
+  <header class="sticky top-0 z-30 border-b border-slate-200/80 dark:border-slate-800/80 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center shadow-sm text-white shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6.5 6.5v11M17.5 6.5v11M4 8.5v7M20 8.5v7M6.5 12h11" />
+          </svg>
+        </div>
+        <div class="truncate">
+          <h1 class="text-base sm:text-lg font-bold tracking-tight truncate">공휴일 자동 순연 운동 루틴</h1>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 hidden sm:block">목·일 고정 휴식 · 헬스장 공휴일 휴관 시 다음 운동 가능일로 자동 순연</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="openSettingsBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+          <span>설정</span>
+        </button>
+
+        <button id="themeToggleBtn" type="button" aria-label="테마 변경" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 cursor-pointer">
+          <svg id="sunIcon" class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+          </svg>
+          <svg id="moonIcon" class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <div id="todayCard" class="lg:col-span-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6 shadow-sm flex flex-col justify-between"></div>
+      <div id="weekSummaryCard" class="lg:col-span-7 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6 shadow-sm flex flex-col justify-between"></div>
+    </section>
+
+    <section class="flex flex-wrap items-center justify-between gap-3 px-4 py-3 rounded-2xl border border-slate-200/80 dark:border-slate-800/80 bg-white/70 dark:bg-slate-900/60">
+      <div class="flex flex-wrap items-center gap-2 text-xs font-medium">
+        <span class="text-slate-500 dark:text-slate-400 mr-1">컬러 범례:</span>
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-blue-500/15 text-blue-600 dark:text-blue-400"><span class="w-2 h-2 rounded-full bg-blue-500"></span>등</span>
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-purple-500/15 text-purple-600 dark:text-purple-400"><span class="w-2 h-2 rounded-full bg-purple-500"></span>하체</span>
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-rose-500/15 text-rose-600 dark:text-rose-400"><span class="w-2 h-2 rounded-full bg-rose-500"></span>가슴</span>
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400"><span class="w-2 h-2 rounded-full bg-amber-500"></span>팔/어깨</span>
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-500/15 text-slate-600 dark:text-slate-400"><span class="w-2 h-2 rounded-full bg-slate-400"></span>고정 휴식(목·일)</span>
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-red-500/60 bg-red-500/10 text-red-600 dark:text-red-400"><span class="w-2 h-2 rounded-full bg-red-500"></span>공휴일 휴관</span>
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-teal-500/15 text-teal-600 dark:text-teal-400"><span class="w-2 h-2 rounded-full bg-teal-500"></span>개인 휴무</span>
+      </div>
+      <div class="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+        <svg class="w-3.5 h-3.5 text-blue-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        <span>날짜 클릭 시 <strong>완료 체크</strong> 및 <strong>개인 휴무</strong> 지정 가능</span>
+      </div>
+    </section>
+
+    <section class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+      <div class="xl:col-span-8 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 sm:gap-3">
+            <h2 id="calendarTitle" class="text-lg sm:text-xl font-bold tracking-tight">2026년 12월</h2>
+            <button id="goTodayBtn" type="button" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-blue-500/10 text-blue-600 dark:text-blue-400 hover:bg-blue-500/20 cursor-pointer">
+              오늘로
+            </button>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button id="prevMonthBtn" type="button" aria-label="이전 달" class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+              </svg>
+            </button>
+            <button id="nextMonthBtn" type="button" aria-label="다음 달" class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-7 border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 text-center text-xs font-semibold">
+          <div class="py-2.5 text-red-500">일 <span class="text-[10px] font-normal opacity-75">(휴)</span></div>
+          <div class="py-2.5 text-slate-600 dark:text-slate-300">월</div>
+          <div class="py-2.5 text-slate-600 dark:text-slate-300">화</div>
+          <div class="py-2.5 text-slate-600 dark:text-slate-300">수</div>
+          <div class="py-2.5 text-slate-500 dark:text-slate-400">목 <span class="text-[10px] font-normal opacity-75">(휴)</span></div>
+          <div class="py-2.5 text-slate-600 dark:text-slate-300">금</div>
+          <div class="py-2.5 text-blue-500">토</div>
+        </div>
+
+        <div id="calendarGrid" class="grid grid-cols-7 divide-x divide-y divide-slate-100 dark:divide-slate-800/80"></div>
+      </div>
+
+      <div class="xl:col-span-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm overflow-hidden flex flex-col">
+        <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+          <div>
+            <h2 class="text-base font-bold tracking-tight">향후 14일 스케줄</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">선택일 기준 · 공휴일 순연 실시간 반영</p>
+          </div>
+          <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">14일</span>
+        </div>
+        <div id="upcomingList" class="divide-y divide-slate-100 dark:divide-slate-800/80 max-h-[650px] overflow-y-auto"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="dayModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
+    <div class="w-full max-w-md rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <div>
+          <h3 id="modalDateTitle" class="text-base font-bold">2026년 12월 21일 (월)</h3>
+          <p id="modalDateSub" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5"></p>
+        </div>
+        <button id="closeDayModalBtn" type="button" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div id="modalBody" class="p-5 space-y-4"></div>
+    </div>
+  </div>
+
+  <div id="settingsModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
+    <div class="w-full max-w-xl rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden flex flex-col max-h-[88vh]">
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between shrink-0">
+        <h3 class="text-base font-bold">루틴 및 공휴일 설정</h3>
+        <button id="closeSettingsBtn" type="button" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-5 text-sm overflow-y-auto">
+        <div>
+          <label for="startDateInput" class="block font-semibold mb-1.5">루틴 시작일</label>
+          <input id="startDateInput" type="date" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5">기본값: 2026년 12월 21일 (월요일) · 1번 슬롯(등)부터 시작</p>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80">
+          <div class="font-semibold text-xs text-slate-600 dark:text-slate-300 mb-2">4분할 운동 순환 큐 (등 → 하체 → 가슴 → 팔/어깨 · 목·일 고정 휴식)</div>
+          <div class="grid grid-cols-4 gap-1.5 text-center text-xs">
+            <div class="p-2 rounded-lg bg-blue-500/15 text-blue-600 dark:text-blue-400 font-bold">1<br/>등</div>
+            <div class="p-2 rounded-lg bg-purple-500/15 text-purple-600 dark:text-purple-400 font-bold">2<br/>하체</div>
+            <div class="p-2 rounded-lg bg-rose-500/15 text-rose-600 dark:text-rose-400 font-bold">3<br/>가슴</div>
+            <div class="p-2 rounded-lg bg-amber-500/15 text-amber-600 dark:text-amber-400 font-bold">4<br/>팔/어깨</div>
+          </div>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 space-y-2.5">
+          <div class="font-semibold text-xs text-slate-600 dark:text-slate-300">기록 백업 / 복원 (브라우저 초기화 대비)</div>
+          <div class="flex flex-wrap gap-2">
+            <button id="exportJsonBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-blue-500/15 text-blue-600 dark:text-blue-400 hover:bg-blue-500/25 cursor-pointer">
+              기록 백업 (JSON 다운로드)
+            </button>
+            <label class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-200/80 hover:bg-slate-300/80 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-800 dark:text-slate-100 cursor-pointer">
+              기록 불러오기
+              <input id="importJsonInput" type="file" accept="application/json,.json" class="hidden" />
+            </label>
+          </div>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <span class="font-semibold">2026~2027 내장 공휴일 (헬스장 휴관 적용)</span>
+            <span class="text-[11px] text-slate-500 dark:text-slate-400">체크 해제 시 정상 운영</span>
+          </div>
+          <div id="holidayToggleList" class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-60 overflow-y-auto p-1"></div>
+        </div>
+      </div>
+
+      <div class="px-5 py-4 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3 shrink-0 bg-slate-50/50 dark:bg-slate-900/80">
+        <button id="resetDataBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-red-600 dark:text-red-400 bg-red-500/10 hover:bg-red-500/20 cursor-pointer">
+          완료/개인 휴무 초기화
+        </button>
+        <button id="saveSettingsBtn" type="button" class="px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 shadow-sm cursor-pointer">
+          저장 및 닫기
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-xs sm:text-sm font-medium shadow-lg opacity-0 pointer-events-none transition-opacity duration-200">
+    저장되었습니다.
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'gym_routine_shift_v2';
+
+    const WORKOUT_QUEUE = [
+      { key: 'back', name: '등', color: 'blue', desc: '풀업, 랫풀다운, 바벨/덤벨 로우, 시티드 로우' },
+      { key: 'legs', name: '하체', color: 'purple', desc: '스쿼트, 레그프레스, 루마니안 데드리프트' },
+      { key: 'chest', name: '가슴', color: 'rose', desc: '벤치프레스, 인클라인 덤벨 프레스, 딥스' },
+      { key: 'arms', name: '팔/어깨', color: 'amber', desc: '밀리터리 프레스, 사레레, 이두/삼두' },
+    ];
+
+    const BADGE_STYLES = {
+      blue: { bg: 'bg-blue-500/15 dark:bg-blue-500/20', text: 'text-blue-700 dark:text-blue-300', border: 'border-blue-500/30', dot: 'bg-blue-500' },
+      purple: { bg: 'bg-purple-500/15 dark:bg-purple-500/20', text: 'text-purple-700 dark:text-purple-300', border: 'border-purple-500/30', dot: 'bg-purple-500' },
+      rose: { bg: 'bg-rose-500/15 dark:bg-rose-500/20', text: 'text-rose-700 dark:text-rose-300', border: 'border-rose-500/30', dot: 'bg-rose-500' },
+      amber: { bg: 'bg-amber-500/15 dark:bg-amber-500/20', text: 'text-amber-700 dark:text-amber-300', border: 'border-amber-500/30', dot: 'bg-amber-500' },
+      slate: { bg: 'bg-slate-200/70 dark:bg-slate-700/50', text: 'text-slate-600 dark:text-slate-300', border: 'border-slate-300 dark:border-slate-600', dot: 'bg-slate-400' },
+      red: { bg: 'bg-red-500/10 dark:bg-red-500/15', text: 'text-red-600 dark:text-red-400', border: 'border-red-500/60', dot: 'bg-red-500' },
+      teal: { bg: 'bg-teal-500/15 dark:bg-teal-500/20', text: 'text-teal-700 dark:text-teal-300', border: 'border-teal-500/40', dot: 'bg-teal-500' },
+    };
+
+    const KR_HOLIDAYS = {
+      '2026-12-25': '크리스마스',
+      '2027-01-01': '신정',
+      '2027-02-06': '설날 연휴',
+      '2027-02-07': '설날',
+      '2027-02-08': '설날 연휴',
+      '2027-02-09': '설날 대체공휴일',
+      '2027-03-01': '삼일절',
+      '2027-05-05': '어린이날',
+      '2027-05-13': '부처님오신날',
+      '2027-06-06': '현충일',
+      '2027-08-15': '광복절',
+      '2027-08-16': '광복절 대체공휴일',
+      '2027-09-14': '추석 연휴',
+      '2027-09-15': '추석',
+      '2027-09-16': '추석 연휴',
+      '2027-10-03': '개천절',
+      '2027-10-04': '개천절 대체공휴일',
+      '2027-10-09': '한글날',
+      '2027-10-11': '한글날 대체공휴일',
+      '2027-12-25': '크리스마스',
+    };
+
+    const DAY_NAMES = ['일', '월', '화', '수', '목', '금', '토'];
+
+    const defaultState = {
+      startDate: '2026-12-21',
+      completed: {},
+      customRest: {},
+      disabledHolidays: {},
+      theme: 'dark',
+    };
+
+    let state = loadState();
+    const todayStr = formatDate(new Date());
+    let selectedFocusDate = todayStr >= state.startDate ? todayStr : state.startDate;
+    const initialCalDate = parseDate(selectedFocusDate);
+    let currentYear = initialCalDate.getFullYear();
+    let currentMonth = initialCalDate.getMonth();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return { ...defaultState };
+        const parsed = JSON.parse(raw);
+        return {
+          ...defaultState,
+          ...parsed,
+          completed: parsed.completed || {},
+          customRest: parsed.customRest || {},
+          disabledHolidays: parsed.disabledHolidays || {},
+        };
+      } catch (e) {
+        return { ...defaultState };
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn('localStorage 저장 실패:', e);
+      }
+    }
+
+    function formatDate(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function parseDate(str) {
+      const [y, m, d] = str.split('-').map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    function addDays(dateObj, days) {
+      const copy = new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate());
+      copy.setDate(copy.getDate() + days);
+      return copy;
+    }
+
+    function formatKoreanDate(str) {
+      const d = parseDate(str);
+      return `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일 (${DAY_NAMES[d.getDay()]})`;
+    }
+
+    function isActiveHoliday(dateKey) {
+      return Boolean(KR_HOLIDAYS[dateKey] && !state.disabledHolidays[dateKey]);
+    }
+
+    function buildScheduleMap(endDateStr) {
+      const map = {};
+      const start = parseDate(state.startDate);
+      const end = parseDate(endDateStr);
+      if (end < start) return map;
+
+      let cur = new Date(start);
+      let workoutIdx = 0;
+      let pendingShift = null;
+      let totalClosedDays = 0;
+
+      while (cur <= end) {
+        const key = formatDate(cur);
+        const dow = cur.getDay();
+        const isFixedRest = dow === 0 || dow === 4;
+        const holidayName = isActiveHoliday(key) ? KR_HOLIDAYS[key] : null;
+        const isCustomRest = Boolean(state.customRest[key]);
+
+        if (isCustomRest) {
+          totalClosedDays++;
+          pendingShift = '개인 휴무';
+          map[key] = {
+            date: key,
+            type: 'customRest',
+            label: '개인 휴무',
+            shortLabel: '개인 휴무',
+            color: 'teal',
+            holidayName: holidayName || null,
+            cycleSlot: null,
+            shiftedNote: null,
+            totalClosedDays,
+            desc: '개인 사정 또는 헬스장 임시 휴관으로 휴식합니다. 다음 운동 가능일로 루틴이 순연됩니다.',
+          };
+        } else if (holidayName) {
+          totalClosedDays++;
+          pendingShift = holidayName;
+          map[key] = {
+            date: key,
+            type: 'holiday',
+            label: '공휴일 휴관',
+            shortLabel: '공휴일 휴관',
+            color: 'red',
+            holidayName,
+            cycleSlot: null,
+            shiftedNote: null,
+            totalClosedDays,
+            desc: `${holidayName}로 인해 헬스장이 휴관합니다. 운동 순서는 다음 운동 가능일로 순연됩니다.`,
+          };
+        } else if (isFixedRest) {
+          map[key] = {
+            date: key,
+            type: 'fixedRest',
+            label: '고정 휴식',
+            shortLabel: '고정 휴식',
+            color: 'slate',
+            holidayName: null,
+            cycleSlot: null,
+            shiftedNote: null,
+            totalClosedDays,
+            desc: `${DAY_NAMES[dow]}요일은 매주 고정 휴식일입니다.`,
+          };
+        } else {
+          const slot = WORKOUT_QUEUE[workoutIdx % WORKOUT_QUEUE.length];
+          const cycleNum = (workoutIdx % WORKOUT_QUEUE.length) + 1;
+          const shiftedNote = pendingShift ? `이전 휴무(${pendingShift})로 순연됨` : null;
+
+          map[key] = {
+            date: key,
+            type: 'workout',
+            label: slot.name,
+            shortLabel: slot.name,
+            color: slot.color,
+            holidayName: null,
+            cycleSlot: cycleNum,
+            shiftedNote,
+            totalClosedDays,
+            desc: slot.desc,
+          };
+
+          workoutIdx++;
+          pendingShift = null;
+        }
+
+        cur = addDays(cur, 1);
+      }
+
+      return map;
+    }
+
+    function renderAll() {
+      const calEnd = new Date(currentYear, currentMonth + 1, 7);
+      const focusEnd = addDays(parseDate(selectedFocusDate), 20);
+      const maxEnd = calEnd > focusEnd ? calEnd : focusEnd;
+      const scheduleMap = buildScheduleMap(formatDate(maxEnd));
+
+      renderTodayCard(scheduleMap);
+      renderWeekSummary(scheduleMap);
+      renderCalendar(scheduleMap);
+      renderUpcomingList(scheduleMap);
+    }
+
+    function renderTodayCard(scheduleMap) {
+      const container = document.getElementById('todayCard');
+      const info = scheduleMap[selectedFocusDate];
+      const isDone = Boolean(state.completed[selectedFocusDate]);
+      const isRealToday = selectedFocusDate === todayStr;
+
+      if (!info) {
+        container.innerHTML = `
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">${isRealToday ? '오늘의 운동' : '선택한 날짜'}</span>
+              <span class="text-xs text-slate-500 dark:text-slate-400">${formatKoreanDate(selectedFocusDate)}</span>
+            </div>
+            <div class="text-2xl font-bold mb-1">시작 전</div>
+            <p class="text-sm text-slate-500 dark:text-slate-400">루틴 시작일(${state.startDate}) 이전 날짜입니다.</p>
+          </div>
+          <div class="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800 text-xs text-slate-500">
+            설정에서 시작일을 변경하거나 달력에서 이후 날짜를 선택하세요.
+          </div>
+        `;
+        return;
+      }
+
+      const style = BADGE_STYLES[info.color] || BADGE_STYLES.slate;
+
+      container.innerHTML = `
+        <div>
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <span class="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              <span class="w-2 h-2 rounded-full ${style.dot}"></span>
+              ${isRealToday ? '오늘의 운동' : '선택일 루틴'}
+            </span>
+            <span class="text-xs font-medium text-slate-500 dark:text-slate-400">${formatKoreanDate(selectedFocusDate)}</span>
+          </div>
+
+          <div class="flex items-center gap-3 flex-wrap">
+            <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight">${info.label}</h2>
+            ${info.cycleSlot ? `
+              <span class="px-2.5 py-1 rounded-full text-xs font-bold ${style.bg} ${style.text}">사이클 ${info.cycleSlot} / 4</span>
+            ` : `
+              <span class="px-2.5 py-1 rounded-full text-xs font-bold ${style.bg} ${style.text} border ${style.border}">
+                ${info.type === 'holiday' ? info.holidayName : (info.type === 'customRest' ? '임시 휴무' : '목·일 고정')}
+              </span>
+            `}
+          </div>
+
+          ${info.shiftedNote ? `
+            <div class="mt-2.5 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-700 dark:text-amber-300 text-xs font-semibold">
+              <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+              </svg>
+              ${info.shiftedNote}
+            </div>
+          ` : ''}
+
+          <p class="mt-2.5 text-sm text-slate-600 dark:text-slate-400 leading-relaxed">${info.desc}</p>
+        </div>
+
+        <div class="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3 flex-wrap">
+          <div class="text-xs text-slate-500 dark:text-slate-400">
+            누적 휴관일: <strong class="text-slate-800 dark:text-slate-200">${info.totalClosedDays}일</strong>
+          </div>
+          <div class="flex items-center gap-2">
+            ${info.type === 'workout' ? `
+              <button type="button" onclick="toggleComplete('${selectedFocusDate}')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold cursor-pointer ${isDone ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/25' : 'bg-blue-600 hover:bg-blue-700 text-white shadow-sm'}">
+                ${isDone ? '✓ 완료됨' : '완료 체크'}
+              </button>
+            ` : ''}
+            <button type="button" onclick="openDayModal('${selectedFocusDate}')" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 cursor-pointer">
+              관리
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderWeekSummary(scheduleMap) {
+      const container = document.getElementById('weekSummaryCard');
+      const focus = parseDate(selectedFocusDate);
+      const dayOfWeek = focus.getDay();
+      const diffToMon = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
+      const monday = addDays(focus, diffToMon);
+
+      let workoutDays = 0;
+      let doneCount = 0;
+      let closedCount = 0;
+      const daysHtml = [];
+
+      for (let i = 0; i < 7; i++) {
+        const d = addDays(monday, i);
+        const key = formatDate(d);
+        const info = scheduleMap[key];
+        const isFocus = key === selectedFocusDate;
+        const isDone = Boolean(state.completed[key]);
+
+        if (info) {
+          if (info.type === 'workout') {
+            workoutDays++;
+            if (isDone) doneCount++;
+          } else if (info.type === 'holiday' || info.type === 'customRest') {
+            closedCount++;
+          }
+        }
+
+        const style = info ? (BADGE_STYLES[info.color] || BADGE_STYLES.slate) : BADGE_STYLES.slate;
+        const label = info ? (info.type === 'fixedRest' ? '휴식' : info.type === 'holiday' ? '휴관' : info.type === 'customRest' ? '휴무' : info.shortLabel) : '-';
+
+        daysHtml.push(`
+          <button type="button" onclick="openDayModal('${key}')" class="flex flex-col items-center justify-between p-2 sm:p-2.5 rounded-xl border ${isFocus ? 'border-blue-500 ring-2 ring-blue-500/20 bg-blue-50/40 dark:bg-blue-950/30' : 'border-slate-200/80 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/60'} cursor-pointer min-h-[78px]">
+            <span class="text-[11px] font-semibold ${i === 6 ? 'text-red-500' : i === 3 ? 'text-slate-400' : i === 5 ? 'text-blue-500' : 'text-slate-500 dark:text-slate-400'}">${DAY_NAMES[d.getDay()]}</span>
+            <span class="text-xs font-bold my-0.5 ${isFocus ? 'text-blue-600 dark:text-blue-400' : ''}">${d.getDate()}</span>
+            <span class="w-full text-center px-1 py-0.5 rounded-md text-[10px] font-bold truncate ${info ? `${style.bg} ${style.text} ${info.type === 'holiday' ? 'border border-red-500/50' : ''}` : 'text-slate-400'}">
+              ${isDone ? '✓' : ''}${label}
+            </span>
+          </button>
+        `);
+      }
+
+      const progressPct = workoutDays > 0 ? Math.round((doneCount / workoutDays) * 100) : 0;
+
+      container.innerHTML = `
+        <div>
+          <div class="flex items-center justify-between gap-2 mb-4">
+            <div>
+              <h2 class="text-base sm:text-lg font-bold tracking-tight">이번 주 요약</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">
+                ${monday.getMonth() + 1}월 ${monday.getDate()}일 ~ ${addDays(monday, 6).getMonth() + 1}월 ${addDays(monday, 6).getDate()}일 (월~일)
+              </p>
+            </div>
+            <div class="flex items-center gap-2 text-xs font-semibold">
+              <span class="px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">완료 ${doneCount}/${workoutDays}</span>
+              ${closedCount > 0 ? `<span class="px-2.5 py-1 rounded-full bg-red-500/10 text-red-600 dark:text-red-400">휴관 ${closedCount}일</span>` : ''}
+            </div>
+          </div>
+          <div class="grid grid-cols-7 gap-1.5 sm:gap-2">${daysHtml.join('')}</div>
+        </div>
+        <div class="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800">
+          <div class="flex items-center justify-between text-xs mb-1.5">
+            <span class="text-slate-500 dark:text-slate-400 font-medium">주간 운동 달성률</span>
+            <span class="font-bold text-slate-800 dark:text-slate-200">${progressPct}%</span>
+          </div>
+          <div class="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+            <div class="h-full bg-gradient-to-r from-blue-500 to-emerald-500 rounded-full transition-all duration-300" style="width: ${progressPct}%"></div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderCalendar(scheduleMap) {
+      document.getElementById('calendarTitle').textContent = `${currentYear}년 ${currentMonth + 1}월`;
+      const grid = document.getElementById('calendarGrid');
+      const firstDay = new Date(currentYear, currentMonth, 1);
+      const lastDay = new Date(currentYear, currentMonth + 1, 0);
+      const startDow = firstDay.getDay();
+      const totalDays = lastDay.getDate();
+
+      const cells = [];
+      for (let i = 0; i < startDow; i++) {
+        cells.push(`<div class="min-h-[82px] sm:min-h-[96px] bg-slate-50/50 dark:bg-slate-900/40"></div>`);
+      }
+
+      for (let day = 1; day <= totalDays; day++) {
+        const d = new Date(currentYear, currentMonth, day);
+        const key = formatDate(d);
+        const info = scheduleMap[key];
+        const isToday = key === todayStr;
+        const isFocus = key === selectedFocusDate;
+        const isDone = Boolean(state.completed[key]);
+        const dow = d.getDay();
+        const isHolidayActive = isActiveHoliday(key);
+
+        const dateColor = isHolidayActive || dow === 0
+          ? 'text-red-500'
+          : dow === 6
+          ? 'text-blue-500'
+          : 'text-slate-700 dark:text-slate-300';
+
+        let badgeHtml = '';
+        if (info) {
+          const style = BADGE_STYLES[info.color] || BADGE_STYLES.slate;
+          badgeHtml = `
+            <div class="mt-1 px-1.5 py-0.5 rounded-md text-[10px] sm:text-xs font-bold truncate border ${style.bg} ${style.text} ${style.border}">
+              ${isDone ? '✓ ' : ''}${info.shortLabel}
+            </div>
+          `;
+          if (info.holidayName && info.type === 'holiday') {
+            badgeHtml += `<div class="mt-0.5 text-[9px] sm:text-[10px] text-red-500 dark:text-red-400 truncate font-medium">${info.holidayName}</div>`;
+          } else if (info.shiftedNote) {
+            badgeHtml += `<div class="mt-0.5 text-[9px] text-amber-600 dark:text-amber-400 truncate">↳ 순연</div>`;
+          }
+        }
+
+        cells.push(`
+          <button type="button" onclick="selectDate('${key}')" class="min-h-[82px] sm:min-h-[96px] p-1.5 sm:p-2 text-left flex flex-col justify-start hover:bg-slate-50 dark:hover:bg-slate-800/50 cursor-pointer relative ${isFocus ? 'bg-blue-50/50 dark:bg-blue-950/30 ring-1 ring-inset ring-blue-500' : ''}">
+            <div class="flex items-center justify-between w-full">
+              <span class="inline-flex items-center justify-center w-6 h-6 rounded-full text-xs font-bold ${isToday ? 'bg-blue-600 text-white' : dateColor}">${day}</span>
+              ${isDone ? '<span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>' : ''}
+            </div>
+            ${badgeHtml}
+          </button>
+        `);
+      }
+
+      grid.innerHTML = cells.join('');
+    }
+
+    function renderUpcomingList(scheduleMap) {
+      const container = document.getElementById('upcomingList');
+      const start = parseDate(selectedFocusDate);
+      const rows = [];
+
+      for (let i = 0; i < 14; i++) {
+        const d = addDays(start, i);
+        const key = formatDate(d);
+        const info = scheduleMap[key];
+        const isDone = Boolean(state.completed[key]);
+        const isToday = key === todayStr;
+
+        if (!info) {
+          rows.push(`
+            <div class="px-4 py-3 flex items-center justify-between text-xs text-slate-400">
+              <span>${d.getMonth() + 1}/${d.getDate()} (${DAY_NAMES[d.getDay()]})</span>
+              <span>시작일 이전</span>
+            </div>
+          `);
+          continue;
+        }
+
+        const style = BADGE_STYLES[info.color] || BADGE_STYLES.slate;
+        rows.push(`
+          <div onclick="openDayModal('${key}')" class="px-4 py-3 flex items-center justify-between gap-3 hover:bg-slate-50 dark:hover:bg-slate-800/50 cursor-pointer">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span class="text-sm font-bold ${info.type === 'holiday' || d.getDay() === 0 ? 'text-red-500' : d.getDay() === 6 ? 'text-blue-500' : ''}">
+                  ${d.getMonth() + 1}/${d.getDate()} (${DAY_NAMES[d.getDay()]})
+                </span>
+                ${isToday ? '<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-blue-600 text-white">오늘</span>' : ''}
+                ${isDone ? '<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">완료</span>' : ''}
+              </div>
+              <div class="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">
+                ${info.holidayName ? info.holidayName : (info.shiftedNote || info.desc)}
+              </div>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg text-xs font-bold shrink-0 border ${style.bg} ${style.text} ${style.border}">${info.shortLabel}</span>
+          </div>
+        `);
+      }
+
+      container.innerHTML = rows.join('');
+    }
+
+    function selectDate(dateKey) {
+      selectedFocusDate = dateKey;
+      const d = parseDate(dateKey);
+      currentYear = d.getFullYear();
+      currentMonth = d.getMonth();
+      renderAll();
+    }
+
+    function toggleComplete(dateKey) {
+      if (state.completed[dateKey]) {
+        delete state.completed[dateKey];
+        showToast('완료 체크를 해제했습니다.');
+      } else {
+        state.completed[dateKey] = true;
+        showToast('운동 완료로 체크했습니다!');
+      }
+      saveState();
+      renderAll();
+      if (!document.getElementById('dayModal').classList.contains('hidden')) {
+        openDayModal(dateKey);
+      }
+    }
+
+    function toggleCustomRest(dateKey) {
+      if (state.customRest[dateKey]) {
+        delete state.customRest[dateKey];
+        showToast('개인 휴무를 해제했습니다.');
+      } else {
+        state.customRest[dateKey] = true;
+        delete state.completed[dateKey];
+        showToast('개인 휴무로 지정되어 이후 루틴이 순연됩니다.');
+      }
+      saveState();
+      renderAll();
+      openDayModal(dateKey);
+    }
+
+    function openDayModal(dateKey) {
+      selectedFocusDate = dateKey;
+      const calEnd = addDays(parseDate(dateKey), 14);
+      const scheduleMap = buildScheduleMap(formatDate(calEnd));
+      const info = scheduleMap[dateKey];
+      const isDone = Boolean(state.completed[dateKey]);
+      const isCustom = Boolean(state.customRest[dateKey]);
+
+      document.getElementById('modalDateTitle').textContent = formatKoreanDate(dateKey);
+      document.getElementById('modalDateSub').textContent = info
+        ? (info.holidayName ? `공휴일: ${info.holidayName}` : `상태: ${info.label}`)
+        : '루틴 시작일 이전';
+
+      const body = document.getElementById('modalBody');
+      if (!info) {
+        body.innerHTML = `<p class="text-sm text-slate-500">루틴 시작일(${state.startDate}) 이전 날짜입니다.</p>`;
+      } else {
+        const style = BADGE_STYLES[info.color] || BADGE_STYLES.slate;
+        body.innerHTML = `
+          <div class="p-4 rounded-xl border ${style.bg} ${style.border}">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-lg font-extrabold ${style.text}">${info.label}</span>
+              ${info.cycleSlot ? `<span class="text-xs font-bold ${style.text}">슬롯 ${info.cycleSlot} / 4</span>` : ''}
+            </div>
+            <p class="text-xs text-slate-600 dark:text-slate-300 mt-1.5 leading-relaxed">${info.desc}</p>
+            ${info.shiftedNote ? `<p class="text-xs font-semibold text-amber-600 dark:text-amber-400 mt-2">↳ ${info.shiftedNote}</p>` : ''}
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            ${info.type === 'workout' ? `
+              <button type="button" onclick="toggleComplete('${dateKey}')" class="w-full py-2.5 px-4 rounded-xl text-sm font-semibold cursor-pointer ${isDone ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/25' : 'bg-blue-600 hover:bg-blue-700 text-white'}">
+                ${isDone ? '✓ 완료 해제' : '운동 완료 체크'}
+              </button>
+            ` : ''}
+            <button type="button" onclick="toggleCustomRest('${dateKey}')" class="w-full py-2.5 px-4 rounded-xl text-sm font-semibold cursor-pointer ${isCustom ? 'bg-teal-500/20 text-teal-700 dark:text-teal-300 hover:bg-teal-500/30' : 'bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200'}">
+              ${isCustom ? '개인 휴무 해제' : '개인 휴무(하루 밀기)'}
+            </button>
+          </div>
+        `;
+      }
+
+      const modal = document.getElementById('dayModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      renderAll();
+    }
+
+    function closeDayModal() {
+      const modal = document.getElementById('dayModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function openSettingsModal() {
+      document.getElementById('startDateInput').value = state.startDate;
+      const list = document.getElementById('holidayToggleList');
+      list.innerHTML = Object.entries(KR_HOLIDAYS).map(([date, name]) => {
+        const checked = !state.disabledHolidays[date];
+        return `
+          <label class="flex items-center gap-2 p-2 rounded-lg border border-slate-200 dark:border-slate-700/80 hover:bg-slate-50 dark:hover:bg-slate-800/60 cursor-pointer text-xs">
+            <input type="checkbox" data-holiday="${date}" ${checked ? 'checked' : ''} class="rounded text-blue-600 focus:ring-blue-500" />
+            <span class="font-semibold text-slate-700 dark:text-slate-200">${date.slice(5)}</span>
+            <span class="text-slate-500 dark:text-slate-400 truncate">${name}</span>
+          </label>
+        `;
+      }).join('');
+
+      const modal = document.getElementById('settingsModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeSettingsModal() {
+      const modal = document.getElementById('settingsModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('opacity-0');
+      el.classList.add('opacity-100');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.remove('opacity-100');
+        el.classList.add('opacity-0');
+      }, 2200);
+    }
+
+    function applyTheme() {
+      const html = document.documentElement;
+      if (state.theme === 'dark') html.classList.add('dark');
+      else html.classList.remove('dark');
+    }
+
+    document.getElementById('themeToggleBtn').addEventListener('click', () => {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      applyTheme();
+      saveState();
+    });
+
+    document.getElementById('prevMonthBtn').addEventListener('click', () => {
+      currentMonth--;
+      if (currentMonth < 0) { currentMonth = 11; currentYear--; }
+      renderAll();
+    });
+
+    document.getElementById('nextMonthBtn').addEventListener('click', () => {
+      currentMonth++;
+      if (currentMonth > 11) { currentMonth = 0; currentYear++; }
+      renderAll();
+    });
+
+    document.getElementById('goTodayBtn').addEventListener('click', () => {
+      selectedFocusDate = todayStr;
+      const d = parseDate(todayStr);
+      currentYear = d.getFullYear();
+      currentMonth = d.getMonth();
+      renderAll();
+    });
+
+    document.getElementById('openSettingsBtn').addEventListener('click', openSettingsModal);
+    document.getElementById('closeSettingsBtn').addEventListener('click', closeSettingsModal);
+    document.getElementById('closeDayModalBtn').addEventListener('click', closeDayModal);
+
+    document.getElementById('saveSettingsBtn').addEventListener('click', () => {
+      const newStart = document.getElementById('startDateInput').value;
+      if (newStart) state.startDate = newStart;
+
+      const checkboxes = document.querySelectorAll('#holidayToggleList input[type="checkbox"]');
+      state.disabledHolidays = {};
+      checkboxes.forEach((cb) => {
+        if (!cb.checked) state.disabledHolidays[cb.dataset.holiday] = true;
+      });
+
+      saveState();
+      closeSettingsModal();
+      renderAll();
+      showToast('설정이 저장되었습니다.');
+    });
+
+    document.getElementById('resetDataBtn').addEventListener('click', () => {
+      if (confirm('완료 체크와 개인 휴무 기록을 모두 초기화할까요?')) {
+        state.completed = {};
+        state.customRest = {};
+        saveState();
+        closeSettingsModal();
+        renderAll();
+        showToast('기록을 초기화했습니다.');
+      }
+    });
+
+    document.getElementById('exportJsonBtn').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `workout_routine_backup_${todayStr}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('백업 파일을 다운로드했습니다.');
+    });
+
+    document.getElementById('importJsonInput').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || '{}'));
+          state = {
+            ...defaultState,
+            ...parsed,
+            completed: parsed.completed || {},
+            customRest: parsed.customRest || {},
+            disabledHolidays: parsed.disabledHolidays || {},
+          };
+          saveState();
+          applyTheme();
+          closeSettingsModal();
+          renderAll();
+          showToast('백업 기록을 복원했습니다.');
+        } catch {
+          showToast('올바른 JSON 백업 파일이 아닙니다.');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    });
+
+    document.getElementById('dayModal').addEventListener('click', (e) => {
+      if (e.target.id === 'dayModal') closeDayModal();
+    });
+    document.getElementById('settingsModal').addEventListener('click', (e) => {
+      if (e.target.id === 'settingsModal') closeSettingsModal();
+    });
+
+    applyTheme();
+    renderAll();
+  </script>
+</body>
+</html>
